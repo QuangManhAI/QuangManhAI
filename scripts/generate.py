@@ -75,26 +75,35 @@ def header():
             f'<circle class="ember" cx="{rng.randint(10, 890)}" cy="300" r="{rng.uniform(.8, 2.2):.1f}" fill="#ff5a4d" '
             f'style="animation-duration:{rng.uniform(5, 11):.1f}s;animation-delay:{-rng.uniform(0, 11):.1f}s"/>')
 
-    # Decorative QR: damaged modules come back as the scan line passes.
-    n, s, qx, qy = 21, 8, 690, 46
-    size = n * s
-    whole, broken = [], []
-    for r in range(n):
-        for c in range(n):
-            finder = next(((r - a, c - b) for a, b in ((0, 0), (0, 14), (14, 0)) if 0 <= r - a < 7 and 0 <= c - b < 7), None)
-            if finder:
-                ring = max(abs(finder[0] - 3), abs(finder[1] - 3))
-                on = ring != 2
-            else:
-                on = not (r < 8 and (c < 8 or c > 12) or r > 12 and c < 8) and rng.random() < .48
-            if on:
-                damaged = not finder and rng.random() < .6
-                (broken if damaged else whole).append((r, c))
-    cell = lambda r, c, extra="": f'<rect x="{qx + c * s}" y="{qy + r * s}" width="{s - 1}" height="{s - 1}" rx="1.5" {extra}/>'
-    body.append(f'<rect x="{qx - 14}" y="{qy - 14}" width="{size + 27}" height="{size + 27}" rx="10" fill="#0c0204" fill-opacity=".85" stroke="#7a1426"/>')
-    body.append('<g fill="#ff2e4a">' + "".join(cell(*p) for p in whole) + "</g>")
-    body.append('<g fill="#ff8a80">' + "".join(cell(r, c, f'class="fix" style="animation-delay:{r / n * 3:.2f}s"') for r, c in broken) + "</g>")
-    body.append(f'<rect class="scan" x="{qx - 10}" y="{qy}" width="{size + 19}" height="3" rx="1.5" fill="#ffd0cc" filter="url(#glow)"/>')
+    # Neural network: each 3s forward pass lights up one of the outputs in turn.
+    px, py, size = 676, 32, 195
+    outputs = ["CV", "OCR", "LLM"]
+    sizes = [4, 5, 4, len(outputs)]
+    layers = [[(px + 24 + i * 41, py + size / 2 + (k - (n - 1) / 2) * (50 if i == 3 else 36)) for k in range(n)] for i, n in enumerate(sizes)]
+    body.append(f'<rect x="{px}" y="{py}" width="{size}" height="{size}" rx="10" fill="#0c0204" fill-opacity=".85" stroke="#7a1426"/>')
+    lines, pulses, nodes = [], [], []
+    for i in range(3):
+        for x1, y1 in layers[i]:
+            for k, (x2, y2) in enumerate(layers[i + 1]):
+                d = f"M{x1} {y1}L{x2} {y2}"
+                lines.append(f'<path d="{d}"/>')
+                if i == 2:
+                    pulses.append(f'<path class="po" style="animation-delay:{k * 3 + 1.2:.1f}s" pathLength="100" d="{d}"/>')
+                elif rng.random() < .65:
+                    pulses.append(f'<path class="p" style="animation-delay:{i * .6:.1f}s" pathLength="100" d="{d}"/>')
+    for i, layer in enumerate(layers):
+        for k, (x, y) in enumerate(layer):
+            cls, delay = ("no", k * 3 + 1.7) if i == 3 else ("n", max(0, i * .6 - .1))
+            nodes.append(f'<circle cx="{x}" cy="{y}" r="6.5" fill="#3a0812" stroke="#ff2e4a" stroke-width="1.5"/>')
+            lit = f'<circle cx="{x}" cy="{y}" r="13" fill="#ff1f3d" opacity=".35"/><circle cx="{x}" cy="{y}" r="6.5" fill="#ffd0cc"/>'
+            if i == 3:
+                label = f'<text x="{x + 14}" y="{y + 4.5}" font-size="13" font-weight="700" fill="%s">{outputs[k]}</text>'
+                nodes.append(label % "#a34a56")
+                lit += label % "#fff1f1"
+            nodes.append(f'<g class="{cls}" style="animation-delay:{delay:.1f}s">{lit}</g>')
+    body.append(f'<g stroke="#ff1f3d" stroke-opacity=".2">{"".join(lines)}</g>')
+    body.append(f'<g fill="none" stroke="#ff8a80" stroke-width="2">{"".join(pulses)}</g>')
+    body.extend(nodes)
 
     name = "MANH NHU PHAM QUANG"
     attrs = 'x="44" y="118" font-size="46" font-weight="800" textLength="590" lengthAdjust="spacingAndGlyphs"'
@@ -128,11 +137,14 @@ def header():
 @keyframes floor{from{transform:translateY(0);opacity:.1}to{transform:translateY(86px);opacity:.8}}
 .ember{opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(35px,-300px);opacity:0}}
-.scan{animation:scan 6s linear infinite}
-@keyframes scan{0%{transform:translateY(0);opacity:1}50%{transform:translateY(%dpx);opacity:1}56%%,100%%{transform:translateY(%dpx);opacity:0}}
-.fix{animation:fix 6s infinite backwards}
-@keyframes fix{0%{opacity:.08}2%{opacity:1;fill:#fff}10%{opacity:1;fill:#ff8a80}48%{opacity:1}50%,100%{opacity:.08}}
-""".replace("%dpx", f"{size}px").replace("%%", "%") + css_roles
+.p,.po{stroke-dasharray:25 200;stroke-dashoffset:26}
+.p{animation:p 3s linear infinite}.po{animation:po 9s linear infinite}
+@keyframes p{0%{stroke-dashoffset:26}20%,100%{stroke-dashoffset:-101}}
+@keyframes po{0%{stroke-dashoffset:26}6.67%,100%{stroke-dashoffset:-101}}
+.n,.no{opacity:0}.n{animation:n 3s infinite}.no{animation:no 9s infinite}
+@keyframes n{0%,25%,100%{opacity:0}5%{opacity:1}}
+@keyframes no{0%,17%,100%{opacity:0}2%,12%{opacity:1}}
+""" + css_roles
     return svg(height, "Manh Nhu Pham Quang - AI Engineer", css, "\n".join(body))
 
 
