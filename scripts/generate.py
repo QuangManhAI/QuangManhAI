@@ -29,6 +29,7 @@ STACK = [
 ROLES = [
     "AI Engineer: Document AI & Computer Vision",
     "Top 31 Olympic AI Việt Nam, UTH.NeuralChampions",
+    "1st Prize, UTH Student Scientific Research",
     "Building LLM / RAG systems",
     "Restoring QR codes with a 2 MB model",
 ]

@@ -24,7 +24,7 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',m
 @keyframes scan{0%{transform:translateY(0);opacity:1}50%{transform:translateY(168px);opacity:1}56%,100%{transform:translateY(168px);opacity:0}}
 .fix{animation:fix 6s infinite backwards}
 @keyframes fix{0%{opacity:.08}2%{opacity:1;fill:#fff}10%{opacity:1;fill:#ff8a80}48%{opacity:1}50%,100%{opacity:.08}}
-@keyframes r0{0.00%{transform:scaleX(0)}10.00%{transform:scaleX(1)}21.25%{transform:scaleX(1)}24.25%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c0 rect{transform-origin:46px 0;transform:scaleX(1);animation:r0 16s linear infinite}@keyframes r1{0.00%{transform:scaleX(0)}25.00%{transform:scaleX(0)}35.00%{transform:scaleX(1)}46.25%{transform:scaleX(1)}49.25%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c1 rect{transform-origin:46px 0;transform:scaleX(0);animation:r1 16s linear infinite}@keyframes r2{0.00%{transform:scaleX(0)}50.00%{transform:scaleX(0)}60.00%{transform:scaleX(1)}71.25%{transform:scaleX(1)}74.25%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c2 rect{transform-origin:46px 0;transform:scaleX(0);animation:r2 16s linear infinite}@keyframes r3{0.00%{transform:scaleX(0)}75.00%{transform:scaleX(0)}85.00%{transform:scaleX(1)}96.25%{transform:scaleX(1)}99.25%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c3 rect{transform-origin:46px 0;transform:scaleX(0);animation:r3 16s linear infinite}
+@keyframes r0{0.00%{transform:scaleX(0)}8.00%{transform:scaleX(1)}17.00%{transform:scaleX(1)}19.40%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c0 rect{transform-origin:46px 0;transform:scaleX(1);animation:r0 20s linear infinite}@keyframes r1{0.00%{transform:scaleX(0)}20.00%{transform:scaleX(0)}28.00%{transform:scaleX(1)}37.00%{transform:scaleX(1)}39.40%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c1 rect{transform-origin:46px 0;transform:scaleX(0);animation:r1 20s linear infinite}@keyframes r2{0.00%{transform:scaleX(0)}40.00%{transform:scaleX(0)}48.00%{transform:scaleX(1)}57.00%{transform:scaleX(1)}59.40%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c2 rect{transform-origin:46px 0;transform:scaleX(0);animation:r2 20s linear infinite}@keyframes r3{0.00%{transform:scaleX(0)}60.00%{transform:scaleX(0)}68.00%{transform:scaleX(1)}77.00%{transform:scaleX(1)}79.40%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c3 rect{transform-origin:46px 0;transform:scaleX(0);animation:r3 20s linear infinite}@keyframes r4{0.00%{transform:scaleX(0)}80.00%{transform:scaleX(0)}88.00%{transform:scaleX(1)}97.00%{transform:scaleX(1)}99.40%{transform:scaleX(0)}100.00%{transform:scaleX(0)}}#c4 rect{transform-origin:46px 0;transform:scaleX(0);animation:r4 20s linear infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <g clip-path="url(#card)"><rect width="900" height="300" fill="url(#bg)"/>
@@ -101,10 +101,12 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',m
 <g clip-path="url(#c0)"><text x="46" y="163" font-size="19" fill="#ffb3b3" textLength="479">AI Engineer: Document AI &amp; Computer Vision</text></g>
 <clipPath id="c1"><rect x="46" y="140" width="542" height="34"/></clipPath>
 <g clip-path="url(#c1)"><text x="46" y="163" font-size="19" fill="#ffb3b3" textLength="536">Top 31 Olympic AI Việt Nam, UTH.NeuralChampions</text></g>
-<clipPath id="c2"><rect x="46" y="140" width="302" height="34"/></clipPath>
-<g clip-path="url(#c2)"><text x="46" y="163" font-size="19" fill="#ffb3b3" textLength="296">Building LLM / RAG systems</text></g>
-<clipPath id="c3"><rect x="46" y="140" width="416" height="34"/></clipPath>
-<g clip-path="url(#c3)"><text x="46" y="163" font-size="19" fill="#ffb3b3" textLength="410">Restoring QR codes with a 2 MB model</text></g>
+<clipPath id="c2"><rect x="46" y="140" width="485" height="34"/></clipPath>
+<g clip-path="url(#c2)"><text x="46" y="163" font-size="19" fill="#ffb3b3" textLength="479">1st Prize, UTH Student Scientific Research</text></g>
+<clipPath id="c3"><rect x="46" y="140" width="302" height="34"/></clipPath>
+<g clip-path="url(#c3)"><text x="46" y="163" font-size="19" fill="#ffb3b3" textLength="296">Building LLM / RAG systems</text></g>
+<clipPath id="c4"><rect x="46" y="140" width="416" height="34"/></clipPath>
+<g clip-path="url(#c4)"><text x="46" y="163" font-size="19" fill="#ffb3b3" textLength="410">Restoring QR codes with a 2 MB model</text></g>
 </g>
 <rect x="1" y="1" width="898" height="298" rx="15" fill="none" stroke="#5c0f1d" stroke-width="1.5"/>
 <rect class="edge" x="1" y="1" width="898" height="298" rx="15" filter="url(#glow)"/>
