@@ -41,14 +41,14 @@ THEMES = {
     "dark": SimpleNamespace(
         bg=("#26040b", "#080103"), border="#5c0f1d", card="#1c0509", shade="#080103",
         text="#ffe3e3", muted="#cf7a84", number="#fff1f1", accent="#ff4d63",
-        ramp=["#ff1f3d", "#ff3d50", "#ff6257"], name=["#fff1f1", "#fff1f1"], glitch=("#ff0033", "#ff9d6b"),
+        ramp=["#ff1f3d", "#ff3d50", "#ff6257"], name="#fff1f1",
         glow="0 0 0 0 1  0 0 0 0 .08  0 0 0 0 .2  0 0 0 1 0", number_glow='filter="url(#glow)"',
         wire="#ff1f3d", wire_opacity=.22, node="#3a0812", lit="#ffd0cc", haze=.75,
         levels=["#2a0a11", "#7d1024", "#bd1531", "#f2213f", "#ff5c5c"], sweep=("#6b1524", "#ffe0dc"), sides=(.3, .5)),
     "light": SimpleNamespace(
         bg=("#ffffff", "#f7fbff"), border="#d5e3f7", card="#f5f9ff", shade="#0b2a5b",
         text="#10233f", muted="#56698a", number="#1d4ed8", accent="#1d4ed8",
-        ramp=["#1d4ed8", "#2563eb", "#0ea5e9"], name=["#1e3a8a", "#2563eb", "#0ea5e9"], glitch=("#93c5fd", "#67e8f9"),
+        ramp=["#1d4ed8", "#2563eb", "#0ea5e9"], name="#1d4ed8",
         glow="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .3 0", number_glow="",
         wire="#7fa3d8", wire_opacity=.4, node="#ffffff", lit="#2563eb", haze=.35,
         levels=["#edf2fa", "#bcd6fd", "#7db0fb", "#3b82f6", "#1d4ed8"], sweep=("#cfe2ff", "#ffffff"), sides=(.12, .26)),
@@ -71,15 +71,12 @@ def svg(t, height, title, css, body):
 <defs>
 <radialGradient id="bg" cx="50%" cy="45%" r="75%">{stops(t.bg)}</radialGradient>
 <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="40" x2="860" y1="0" y2="0">{stops(t.ramp)}</linearGradient>
-<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="44" x2="634" y1="0" y2="0">{stops(t.name)}</linearGradient>
 <filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="7"/><feColorMatrix values="{t.glow}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
 <clipPath id="card"><rect width="{W}" height="{height}" rx="16"/></clipPath>
 </defs>
 <style>
 text{{font-family:{MONO}}}
-.edge{{fill:none;stroke:url(#brand);stroke-width:2.5;stroke-dasharray:180 1200;animation:edge 7s linear infinite}}
-@keyframes edge{{to{{stroke-dashoffset:-1380}}}}
 {css}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 </style>
@@ -87,7 +84,6 @@ text{{font-family:{MONO}}}
 {body}
 </g>
 <rect x="1" y="1" width="{W - 2}" height="{height - 2}" rx="15" fill="none" stroke="{t.border}" stroke-width="1.5"/>
-<rect class="edge" x="1" y="1" width="{W - 2}" height="{height - 2}" rx="15" filter="url(#glow)"/>
 </svg>
 """
 
@@ -139,9 +135,7 @@ def header(t):
     name = "MANH NHU PHAM QUANG"
     attrs = 'x="44" y="118" font-size="46" font-weight="800" textLength="590" lengthAdjust="spacingAndGlyphs"'
     body.append(f'<text x="46" y="62" font-size="14" fill="{t.accent}" letter-spacing="3">&gt; whoami</text>')
-    body.append(f'<text class="g1" {attrs} fill="{t.glitch[0]}" aria-hidden="true">{name}</text>')
-    body.append(f'<text class="g2" {attrs} fill="{t.glitch[1]}" aria-hidden="true">{name}</text>')
-    body.append(f'<text class="name" {attrs} fill="url(#name)" filter="url(#glow)">{name}</text>')
+    body.append(f'<text {attrs} fill="{t.name}" filter="url(#glow)">{name}</text>')
     css_roles = ""
     slot = 100 / len(ROLES)
     total = 4 * len(ROLES)
@@ -159,11 +153,6 @@ def header(t):
         body.append(f'<g clip-path="url(#c{i})"><text x="46" y="163" font-size="19" fill="{t.text}" textLength="{width:.0f}">{role.replace("&", "&amp;")}</text>'
                     '</g>')
     css = """
-.name{animation:flick 6s infinite}
-@keyframes flick{0%,41%,43%,46%,48%,100%{opacity:1}42%,47%{opacity:.45}}
-.g1{animation:g1 4s steps(1) infinite}.g2{animation:g2 4s steps(1) infinite}
-@keyframes g1{0%,100%{transform:translate(0)}70%{transform:translate(-6px,2px)}73%{transform:translate(5px,-2px)}76%{transform:translate(0)}}
-@keyframes g2{0%,100%{transform:translate(0)}70%{transform:translate(6px,-2px)}73%{transform:translate(-4px,3px)}76%{transform:translate(0)}}
 .ember{opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(35px,-300px);opacity:0}}
 .p,.po{stroke-dasharray:25 200;stroke-dashoffset:26}
