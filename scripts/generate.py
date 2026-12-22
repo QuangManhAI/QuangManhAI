@@ -1,19 +1,16 @@
 """Generate the animated SVGs used by README.md (standard library only).
 
-Usage: python3 scripts/generate.py          header, highlights, tech stack -> assets/
-       python3 scripts/generate.py live     commit skyline and log -> dist/
+Usage: python3 scripts/generate.py          header and tech stack -> assets/
+       python3 scripts/generate.py live     commit skyline -> dist/
 
-The live images are published to the `output` branch by GitHub Actions.
+The skyline is published to the `output` branch by GitHub Actions.
 """
 import datetime as dt
-import json
 import math
-import os
 import random
 import re
 import sys
 import urllib.request
-from html import escape
 from pathlib import Path
 
 USER = "QuangManhAI"
@@ -29,13 +26,9 @@ STACK = [
     ("MLOPS", ["Docker", "FastAPI", "Airflow", "RabbitMQ", "MinIO", "GCP"]),
     ("ALSO", ["TypeScript", "Rust", "Solidity"]),
 ]
-HIGHLIGHTS = [
-    ("TOP 31", "Olympic AI Việt Nam", "Team UTH.NeuralChampions"),
-    ("1ST PRIZE", "UTH Student Research", "& Innovation 2025–2026"),
-    ("90.4%", "decode rate on scratched", "QR codes, 2 MB model"),
-]
 ROLES = [
     "AI Engineer: Document AI & Computer Vision",
+    "Top 31 Olympic AI Việt Nam, UTH.NeuralChampions",
     "Building LLM / RAG systems",
     "Restoring QR codes with a 2 MB model",
 ]
@@ -142,15 +135,11 @@ def header():
     return svg(height, "Manh Nhu Pham Quang - AI Engineer", css, "\n".join(body))
 
 
-def get_url(url, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", **(headers or {})})
-    with urllib.request.urlopen(req, timeout=30) as res:
-        return res.read().decode()
-
-
 def fetch_days():
     """Return [(date, count, level)] from the public contribution calendar."""
-    page = get_url(f"https://github.com/users/{USER}/contributions")
+    req = urllib.request.Request(f"https://github.com/users/{USER}/contributions", headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        page = res.read().decode()
     counts = {}
     for cell_id, text in re.findall(r'<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]*)<', page):
         m = re.match(r"([\d,]+) contribution", text.strip())
@@ -162,24 +151,6 @@ def fetch_days():
     if len(days) < 350:
         raise SystemExit(f"Only parsed {len(days)} days; GitHub's markup may have changed")
     return sorted(days)
-
-
-def fetch_log(limit=6):
-    """Return the latest public commits as [(local time, repo, subject)]."""
-    token = os.environ.get("GITHUB_TOKEN")
-    data = json.loads(get_url(
-        f"https://api.github.com/search/commits?q=author:{USER}+is:public&sort=author-date&order=desc&per_page=50",
-        {"Authorization": f"Bearer {token}"} if token else None))
-    log = []
-    for item in data["items"]:
-        subject = item["commit"]["message"].splitlines()[0]
-        if item["repository"]["private"] or subject.startswith("Merge "):
-            continue
-        when = dt.datetime.fromisoformat(item["commit"]["author"]["date"].replace("Z", "+00:00")).astimezone(TZ)
-        log.append((when, item["repository"]["name"], subject))
-    if not log:
-        raise SystemExit("No public commits returned")
-    return log[:limit]
 
 
 def streaks(days):
@@ -252,42 +223,6 @@ def commits(days):
     return svg(height, "GitHub contributions over the last year as a glowing 3D skyline", css, "\n".join(body))
 
 
-def git_log(log):
-    clip = lambda text, n: escape(text if len(text) <= n else text[:n - 1] + "\u2026")
-    height = 82 + 30 * len(log)
-    body = ['<text x="36" y="40" font-size="15" fill="#ff7a7a">$ git log --all --author=me<tspan class="cur" fill="#ff1f3d"> \u2588</tspan></text>']
-    for i, (when, repo, subject) in enumerate(log):
-        y = 78 + 30 * i
-        body.append(
-            f'<g class="row" style="animation-delay:{.4 + i * .25:.2f}s">'
-            f'<rect class="hit" style="animation-delay:{2 + i * .5:.1f}s" x="24" y="{y - 20}" width="852" height="28" rx="6" fill="#ff1f3d"/>'
-            f'<text y="{y}" font-size="13.5"><tspan x="36" fill="#c9606c">{when:%b %d %H:%M}</tspan>'
-            f'<tspan x="150" fill="#ff4d63" font-weight="700">{clip(repo, 26)}</tspan>'
-            f'<tspan x="382" fill="#ffe3e3">{clip(subject, 56)}</tspan></text></g>')
-    css = """
-.row{animation:row .5s ease-out backwards}@keyframes row{from{transform:translateX(-24px);opacity:0}}
-.hit{opacity:0;animation:hit 6s infinite}@keyframes hit{0%,20%,100%{opacity:0}7%{opacity:.28}}
-.cur{animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}
-"""
-    return svg(height, "Latest public commits", css, "\n".join(body))
-
-
-def highlights():
-    height, width = 170, 270
-    body = []
-    for i, (value, line1, line2) in enumerate(HIGHLIGHTS):
-        x = 24 + i * (width + 21)
-        cx = x + width / 2
-        body.append(
-            f'<rect x="{x}" y="22" width="{width}" height="126" rx="12" fill="#1c0509" stroke="#8f1a2e"/>'
-            f'<rect class="lit" style="animation-delay:{i * 1.5}s" x="{x}" y="22" width="{width}" height="126" rx="12" fill="#ff1f3d" fill-opacity=".14" stroke="#ff4d63" stroke-width="2" filter="url(#glow)"/>'
-            f'<text x="{cx}" y="76" font-size="38" font-weight="800" fill="#fff1f1" text-anchor="middle" filter="url(#glow)">{value}</text>'
-            f'<text x="{cx}" y="106" font-size="14.5" fill="#ffb3b3" text-anchor="middle">{escape(line1)}</text>'
-            f'<text x="{cx}" y="127" font-size="14.5" fill="#ffb3b3" text-anchor="middle">{escape(line2)}</text>')
-    css = ".lit{opacity:0;animation:lit 4.5s ease-in-out infinite}@keyframes lit{0%,55%,100%{opacity:0}20%{opacity:1}}"
-    return svg(height, "Highlights: " + "; ".join(escape(" ".join(h)) for h in HIGHLIGHTS), css, "\n".join(body))
-
-
 def stack():
     row, height = 52, 40 + 52 * len(STACK)
     body, k = [], 0
@@ -310,9 +245,9 @@ def stack():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["live"]:
-        out, images = ROOT / "dist", {"commits": commits(fetch_days()), "log": git_log(fetch_log())}
+        out, images = ROOT / "dist", {"commits": commits(fetch_days())}
     else:
-        out, images = ROOT / "assets", {"header": header(), "highlights": highlights(), "stack": stack()}
+        out, images = ROOT / "assets", {"header": header(), "stack": stack()}
     out.mkdir(exist_ok=True)
     for name, content in images.items():
         (out / f"{name}.svg").write_text(content, encoding="utf-8")

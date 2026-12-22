@@ -20,8 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/generate.py live
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       # The output branch always holds a single commit, so main stays clean.
       - name: Publish to the output branch
         working-directory: dist
