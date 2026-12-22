@@ -63,11 +63,6 @@ text{{font-family:{MONO}}}
 def header():
     height = 300
     body = []
-    # Perspective floor, scrolling towards the viewer.
-    for i in range(-14, 15):
-        body.append(f'<path d="M{450 + i * 22} 215L{450 + i * 120} 300" stroke="#ff1f3d" stroke-opacity=".22"/>')
-    for i in range(6):
-        body.append(f'<rect class="floor" style="animation-delay:{-i * .7:.1f}s" y="215" width="{W}" height="1.5" fill="#ff1f3d"/>')
     # Rising embers.
     rng = random.Random(7)
     for _ in range(26):
@@ -75,34 +70,38 @@ def header():
             f'<circle class="ember" cx="{rng.randint(10, 890)}" cy="300" r="{rng.uniform(.8, 2.2):.1f}" fill="#ff5a4d" '
             f'style="animation-duration:{rng.uniform(5, 11):.1f}s;animation-delay:{-rng.uniform(0, 11):.1f}s"/>')
 
-    # Neural network: each 3s forward pass lights up one of the outputs in turn.
-    px, py, size = 676, 32, 195
+    # Neural network flowing under the name and fanning out on the right.
+    # Each forward pass lights up one of the outputs in turn.
     outputs = ["CV", "OCR", "LLM"]
-    sizes = [4, 5, 4, len(outputs)]
-    layers = [[(px + 24 + i * 41, py + size / 2 + (k - (n - 1) / 2) * (50 if i == 3 else 36)) for k in range(n)] for i, n in enumerate(sizes)]
-    body.append(f'<rect x="{px}" y="{py}" width="{size}" height="{size}" rx="10" fill="#0c0204" fill-opacity=".85" stroke="#7a1426"/>')
+    step, cycle = .4, 4  # seconds per layer, seconds per pass
+    layers = [[(x + rng.randint(-14, 14), y + rng.randint(-9, 9)) for y in (208, 240, 272)] for x in range(46, 600, 106)]
+    layers.append([(690 + rng.randint(-10, 10), y) for y in (52, 104, 156, 208, 260)])
+    layers.append([(806, y) for y in (84, 156, 228)])
+    last = len(layers) - 1
     lines, pulses, nodes = [], [], []
-    for i in range(3):
+    for i in range(last):
         for x1, y1 in layers[i]:
             for k, (x2, y2) in enumerate(layers[i + 1]):
                 d = f"M{x1} {y1}L{x2} {y2}"
                 lines.append(f'<path d="{d}"/>')
-                if i == 2:
-                    pulses.append(f'<path class="po" style="animation-delay:{k * 3 + 1.2:.1f}s" pathLength="100" d="{d}"/>')
-                elif rng.random() < .65:
-                    pulses.append(f'<path class="p" style="animation-delay:{i * .6:.1f}s" pathLength="100" d="{d}"/>')
+                if i == last - 1:
+                    pulses.append(f'<path class="po" style="animation-delay:{k * cycle + i * step:.1f}s" pathLength="100" d="{d}"/>')
+                elif rng.random() < .6:
+                    pulses.append(f'<path class="p" style="animation-delay:{i * step:.1f}s" pathLength="100" d="{d}"/>')
     for i, layer in enumerate(layers):
         for k, (x, y) in enumerate(layer):
-            cls, delay = ("no", k * 3 + 1.7) if i == 3 else ("n", max(0, i * .6 - .1))
-            nodes.append(f'<circle cx="{x}" cy="{y}" r="6.5" fill="#3a0812" stroke="#ff2e4a" stroke-width="1.5"/>')
-            lit = f'<circle cx="{x}" cy="{y}" r="13" fill="#ff1f3d" opacity=".35"/><circle cx="{x}" cy="{y}" r="6.5" fill="#ffd0cc"/>'
-            if i == 3:
-                label = f'<text x="{x + 14}" y="{y + 4.5}" font-size="13" font-weight="700" fill="%s">{outputs[k]}</text>'
+            out = i == last
+            r = 9 if out else 5
+            delay = max(0, i * step - .1) + (k * cycle if out else 0)
+            nodes.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#3a0812" stroke="#ff2e4a" stroke-width="1.5"/>')
+            lit = f'<circle cx="{x}" cy="{y}" r="{r * 2.2:.0f}" fill="#ff1f3d" opacity=".35"/><circle cx="{x}" cy="{y}" r="{r}" fill="#ffd0cc"/>'
+            if out:
+                label = f'<text x="{x + 20}" y="{y + 6}" font-size="18" font-weight="700" fill="%s">{outputs[k]}</text>'
                 nodes.append(label % "#a34a56")
                 lit += label % "#fff1f1"
-            nodes.append(f'<g class="{cls}" style="animation-delay:{delay:.1f}s">{lit}</g>')
+            nodes.append(f'<g class="{"no" if out else "n"}" style="animation-delay:{delay:.1f}s">{lit}</g>')
     body.append(f'<g stroke="#ff1f3d" stroke-opacity=".2">{"".join(lines)}</g>')
-    body.append(f'<g fill="none" stroke="#ff8a80" stroke-width="2">{"".join(pulses)}</g>')
+    body.append(f'<g fill="none" stroke="#ff8a80" stroke-width="2" filter="url(#glow)">{"".join(pulses)}</g>')
     body.extend(nodes)
 
     name = "MANH NHU PHAM QUANG"
@@ -133,17 +132,15 @@ def header():
 .g1{animation:g1 4s steps(1) infinite}.g2{animation:g2 4s steps(1) infinite}
 @keyframes g1{0%,100%{transform:translate(0)}70%{transform:translate(-6px,2px)}73%{transform:translate(5px,-2px)}76%{transform:translate(0)}}
 @keyframes g2{0%,100%{transform:translate(0)}70%{transform:translate(6px,-2px)}73%{transform:translate(-4px,3px)}76%{transform:translate(0)}}
-.floor{animation:floor 4.2s cubic-bezier(.6,0,1,.6) infinite}
-@keyframes floor{from{transform:translateY(0);opacity:.1}to{transform:translateY(86px);opacity:.8}}
 .ember{opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(35px,-300px);opacity:0}}
 .p,.po{stroke-dasharray:25 200;stroke-dashoffset:26}
-.p{animation:p 3s linear infinite}.po{animation:po 9s linear infinite}
-@keyframes p{0%{stroke-dashoffset:26}20%,100%{stroke-dashoffset:-101}}
-@keyframes po{0%{stroke-dashoffset:26}6.67%,100%{stroke-dashoffset:-101}}
-.n,.no{opacity:0}.n{animation:n 3s infinite}.no{animation:no 9s infinite}
-@keyframes n{0%,25%,100%{opacity:0}5%{opacity:1}}
-@keyframes no{0%,17%,100%{opacity:0}2%,12%{opacity:1}}
+.p{animation:p 4s linear infinite}.po{animation:po 12s linear infinite}
+@keyframes p{0%{stroke-dashoffset:26}12%,100%{stroke-dashoffset:-101}}
+@keyframes po{0%{stroke-dashoffset:26}4%,100%{stroke-dashoffset:-101}}
+.n,.no{opacity:0}.n{animation:n 4s infinite}.no{animation:no 12s infinite}
+@keyframes n{0%,22%,100%{opacity:0}4%{opacity:1}}
+@keyframes no{0%,18%,100%{opacity:0}2%,12%{opacity:1}}
 """ + css_roles
     return svg(height, "Manh Nhu Pham Quang - AI Engineer", css, "\n".join(body))
 
