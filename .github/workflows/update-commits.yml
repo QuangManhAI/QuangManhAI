@@ -2,23 +2,31 @@ name: Update commit skyline
 
 on:
   schedule:
-    - cron: "17 0 * * *"
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-commits
+  cancel-in-progress: true
 
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/generate.py
-      - name: Commit if changed
+      - run: python3 scripts/generate.py live
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # The output branch always holds a single commit, so main stays clean.
+      - name: Publish to the output branch
+        working-directory: dist
         run: |
-          git add assets
-          git diff --cached --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "update commit skyline"
-          git push
+          git init -q -b output
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "update commit skyline"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" output
