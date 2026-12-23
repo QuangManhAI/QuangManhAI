@@ -41,14 +41,14 @@ THEMES = {
     "dark": SimpleNamespace(
         bg=("#26040b", "#080103"), border="#5c0f1d", card="#1c0509", shade="#080103",
         text="#ffe3e3", muted="#cf7a84", number="#fff1f1", accent="#ff4d63",
-        ramp=["#ff1f3d", "#ff3d50", "#ff6257"], name="#fff1f1",
+        ramp=["#ff1f3d", "#ff3d50", "#ff6257"], name="#ffffff",
         glow="0 0 0 0 1  0 0 0 0 .08  0 0 0 0 .2  0 0 0 1 0", number_glow='filter="url(#glow)"',
         wire="#ff1f3d", wire_opacity=.22, node="#3a0812", lit="#ffd0cc", haze=.75,
         levels=["#2a0a11", "#7d1024", "#bd1531", "#f2213f", "#ff5c5c"], sweep=("#6b1524", "#ffe0dc"), sides=(.3, .5)),
     "light": SimpleNamespace(
         bg=("#ffffff", "#f7fbff"), border="#d5e3f7", card="#f5f9ff", shade="#0b2a5b",
         text="#10233f", muted="#56698a", number="#1d4ed8", accent="#1d4ed8",
-        ramp=["#1d4ed8", "#2563eb", "#0ea5e9"], name="#1d4ed8",
+        ramp=["#1d4ed8", "#2563eb", "#0ea5e9"], name="#1e40af",
         glow="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .3 0", number_glow="",
         wire="#7fa3d8", wire_opacity=.4, node="#ffffff", lit="#2563eb", haze=.35,
         levels=["#edf2fa", "#bcd6fd", "#7db0fb", "#3b82f6", "#1d4ed8"], sweep=("#cfe2ff", "#ffffff"), sides=(.12, .26)),
@@ -135,7 +135,7 @@ def header(t):
     name = "MANH NHU PHAM QUANG"
     attrs = 'x="44" y="118" font-size="46" font-weight="800" textLength="590" lengthAdjust="spacingAndGlyphs"'
     body.append(f'<text x="46" y="62" font-size="14" fill="{t.accent}" letter-spacing="3">&gt; whoami</text>')
-    body.append(f'<text {attrs} fill="{t.name}" filter="url(#glow)">{name}</text>')
+    body.append(f'<text {attrs} fill="{t.name}">{name}</text>')
     css_roles = ""
     slot = 100 / len(ROLES)
     total = 4 * len(ROLES)
